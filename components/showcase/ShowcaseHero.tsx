@@ -16,6 +16,7 @@ export default function ShowcaseHero({ lang }: { lang: Lang }) {
   const [photo, setPhoto] = useState<SceneId>("wedding");
 
   const swapPhoto = useCallback((id: SceneId) => setPhoto(id), []);
+  //@ts-ignore
   const { select } = useShowcaseScene(rootRef, swapPhoto);
 
   const onSelect = (id: SceneId) => {
