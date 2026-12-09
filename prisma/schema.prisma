@@ -7,15 +7,32 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum UserRole {
+  ADMIN
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(ADMIN)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+
 model Enquiry {
   id        String   @id @default(cuid())
   name      String
   phone     String
-  service   String   // wedding | video | product | other
+  service   String
   date      String?
   place     String?
   message   String?
-  status    String   @default("new") // new | replied | booked | closed
+  status    String   @default("new")
   createdAt DateTime @default(now())
 
   @@index([createdAt])

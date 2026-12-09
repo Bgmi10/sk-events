@@ -1,12 +1,19 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
 import EnquiryForm from "@/components/EnquiryForm";
-import Gallery from "@/components/Gallery";
+import { useEffect, useState } from "react";
+
+import ShowcaseHero from "@/components/showcase/ShowcaseHero";
+import { Compare, Process } from "@/components/Compare";
+import { CtaBand, StickyCta } from "@/components/Ctaband";
+import { GlowCard, Marquee } from "@/components/ui-bits";
+import { extra } from "@/lib/extra";
 import {
   ABOUT_IMAGES, CLIENTS, content, EMAIL, EVENT_IMAGES, HERO_IMAGE, IG_URL,
   PHONE_DISPLAY, SERVICE_ICONS, waLink, type Lang,
 } from "@/lib/content";
+import Gallery from "./Gallery";
+import Hero from "./Hero";
 
 type IconName = (typeof SERVICE_ICONS)[number] | "instagram" | "crown" | "menu" | "check";
 
@@ -40,10 +47,29 @@ export default function Site() {
     ["portfolio", "#portfolio"], ["clients", "#clients"], ["leadership", "#leadership"], ["contact", "#contact"],
   ] as const;
 
+  const [scrolled, setScrolled] = useState(false);
+useEffect(() => {
+  const f = () => setScrolled(window.scrollY > 24);
+  f();
+  window.addEventListener("scroll", f, { passive: true });
+  return () => window.removeEventListener("scroll", f);
+}, []);
+const tile = (c: (typeof CLIENTS)[number]) => (
+  <div key={c.file} style={{ backgroundColor: c.bg }} className="flex h-28 w-44 shrink-0 items-center justify-center rounded-xl border border-gray-800 p-4 md:h-32 md:w-56">
+    <Image src={`/images/clients/${c.file}.png`} alt={c.name} width={c.w} height={c.h} className="max-h-full w-auto object-contain" />
+  </div>
+);
+
+
   return (
     <div dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
       {/* NAVIGATION */}
-      <header className=" fixed top-0 z-50 w-full">
+      <header className={`fixed top-0 z-50 w-full transition ${scrolled ? "glass-nav" : ""}`}>
+  {!scrolled && (
+    <div className="gold-gradient px-4 py-2 text-center text-xs font-semibold text-black">
+      {extra[lang].banner} <a href="#contact" className="ms-2 underline">{extra[lang].bannerCta}</a>
+    </div>
+  )}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between gap-4">
             <a href="#home" className="flex items-center gap-3">
@@ -85,43 +111,7 @@ export default function Site() {
       </header>
 
       {/* HERO */}
-      <section id="home" className="relative flex min-h-screen items-center justify-center overflow-hidden pt-20">
-        <div className="absolute inset-0 z-0">
-          <Image src={HERO_IMAGE.src} alt={HERO_IMAGE.alt} fill priority sizes="100vw" className="object-cover opacity-40" />
-          <div className="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/75 to-dark-900/60" />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-gold-400">
-            <Icon name="crown" className="h-3 w-3" />
-            <span>{t.hero.badge}</span>
-          </div>
-
-          <h1 className="mb-6 font-serif text-4xl font-bold leading-tight text-white sm:text-6xl lg:text-7xl">
-            {t.hero.title1}<br />
-            <span className="gold-text-gradient italic">{t.hero.title2}</span>
-          </h1>
-
-          <p className="mx-auto mb-10 max-w-2xl text-base font-light leading-relaxed text-gray-300 sm:text-lg">{t.hero.sub}</p>
-
-          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <a href="#contact" className="gold-gradient w-full rounded-full px-8 py-4 text-sm font-bold uppercase tracking-wider text-black shadow-xl shadow-gold-500/20 transition hover:scale-105 sm:w-auto">{t.hero.plan}</a>
-            <a href={IG_URL} target="_blank" rel="noreferrer" className="flex w-full items-center justify-center gap-2 rounded-full border border-gray-600 bg-dark-800/50 px-8 py-4 text-sm uppercase tracking-wider text-white backdrop-blur-sm transition hover:border-gold-500 sm:w-auto">
-              <Icon name="instagram" className="h-5 w-5 text-gold-500" />
-              <span>{t.hero.explore}</span>
-            </a>
-          </div>
-
-          <div className="mx-auto mt-20 grid max-w-4xl grid-cols-2 gap-6 border-t border-gray-800/80 pt-10 md:grid-cols-4">
-            {t.hero.stats.map((s) => (
-              <div key={s.label}>
-                <h3 className="font-serif text-3xl font-bold text-gold-500 sm:text-4xl">{s.value}</h3>
-                <p className="mt-1 text-xs uppercase tracking-wider text-gray-400">{s.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Hero lang={lang} />
 
       {/* ABOUT */}
       <section id="about" className="bg-dark-800 py-24">
@@ -159,11 +149,15 @@ export default function Site() {
             <Kicker>{t.about.whyKicker}</Kicker>
             <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
               {t.about.why.map((w, n) => (
-                <li key={w.title} className="rounded-2xl border border-gray-800 bg-dark-900 p-6 transition hover:border-gold-500/50">
-                  <span className="font-serif text-3xl font-bold text-gold-500">0{n + 1}</span>
-                  <h3 className="mb-2 mt-3 font-serif text-lg font-bold text-white">{w.title}</h3>
-                  <p className="text-sm leading-relaxed text-gray-400">{w.text}</p>
-                </li>
+                <li key={w.title}>
+                <GlowCard className="bg-dark-900">
+                  <div className="p-6">
+                    <span className="font-serif text-3xl font-bold text-gold-500">0{n + 1}</span>
+                    <h3 className="mb-2 mt-3 font-serif text-lg font-bold text-white">{w.title}</h3>
+                    <p className="text-sm leading-relaxed text-gray-400">{w.text}</p>
+                  </div>
+                </GlowCard>
+              </li>
               ))}
             </ul>
           </div>
@@ -179,11 +173,13 @@ export default function Site() {
           </div>
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {t.services.items.map((s, n) => (
-              <div key={s.title} className="group rounded-2xl border border-gray-800 bg-dark-800 p-8 transition hover:border-gold-500/50">
+              <GlowCard key={s.title}>
+              <div className="p-8">
                 <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-gold-500/10 text-gold-500"><Icon name={SERVICE_ICONS[n]} className="h-7 w-7" /></div>
                 <h3 className="mb-3 font-serif text-2xl font-bold text-white">{s.title}</h3>
                 <p className="text-sm leading-relaxed text-gray-400">{s.text}</p>
               </div>
+            </GlowCard>
             ))}
           </div>
         </div>
@@ -230,13 +226,10 @@ export default function Site() {
             <Kicker>{t.clients.kicker}</Kicker>
             <h2 className="mt-3 font-serif text-3xl font-bold text-white sm:text-5xl">{t.clients.title}</h2>
           </div>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {CLIENTS.map((c) => (
-              <li key={c.file} style={{ backgroundColor: c.bg }} className="flex h-28 items-center justify-center rounded-xl border border-gray-800 p-4 md:h-32">
-                <Image src={`/images/clients/${c.file}.png`} alt={c.name} width={c.w} height={c.h} className="max-h-full w-auto object-contain" />
-              </li>
-            ))}
-          </ul>
+          <div className="space-y-4">
+  <Marquee seconds={45}>{CLIENTS.slice(0, 6).map(tile)}</Marquee>
+  <Marquee seconds={55}>{CLIENTS.slice(6).map(tile)}</Marquee>
+</div>
         </div>
       </section>
 
