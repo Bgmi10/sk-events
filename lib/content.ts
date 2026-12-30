@@ -13,19 +13,19 @@ const img = (n: string, alt: string, ratio = "aspect-[4/5]"): Img => ({ src: `/i
 export const HERO_IMAGE = { src: "/images/sk-01.jpg", alt: "White arched wedding stage with chandeliers and hydrangeas" };
 export const ABOUT_IMAGES = [
   { src: "/images/sk-01.jpg", alt: "Arched wedding stage decor" },
-  { src: "/images/events/rixos-new-year.jpg", alt: "LED screen stage at a New Year party in Dubai" },
+  { src: "/images/events/rixos.jpg", alt: "LED screen stage at a New Year party in Dubai" },
 ];
 
 export const EVENT_IMAGES = [
   "/images/events/mehtab-virk.jpg",
   "/images/events/talk-show.jpg",
-  "/images/events/rixos-new-year.jpg",
+  "/images/events/rixos.jpg",
   "/images/events/boston-scientific.jpg",
   "/images/events/ora-club.jpg",
-  "/images/events/meydan-vip.jpg",
-  "/images/events/meraki-fashion.jpg",
+  "/images/events/meydan.jpg",
+  "/images/events/meraki.jpg",
   "/images/events/russian-ballet.jpg",
-  "/images/events/live-concert.jpg",
+  "/images/events/live.jpg",
 ];
 
 // bg is each logo's own background colour so the tiles look clean
